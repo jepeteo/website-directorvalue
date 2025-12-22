@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { auth } from '@/lib/auth'
-import { stripe, PLAN_CONFIG } from '@/lib/stripe'
+import { getStripe, PLAN_CONFIG } from '@/lib/stripe'
 import { prisma } from '@/lib/prisma'
 import { z } from 'zod'
 
@@ -11,6 +11,9 @@ const createCheckoutSchema = z.object({
 
 export async function POST(req: NextRequest) {
   try {
+    // Get Stripe instance (throws if not configured)
+    const stripe = getStripe()
+    
     const session = await auth()
     if (!session?.user?.id) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })

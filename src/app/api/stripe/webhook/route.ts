@@ -1,11 +1,21 @@
 import { headers } from 'next/headers'
 import { NextRequest, NextResponse } from 'next/server'
-import { stripe } from '@/lib/stripe'
+import { getStripe } from '@/lib/stripe'
 import { prisma } from '@/lib/prisma'
 import { env } from '@/lib/validations'
 import Stripe from 'stripe'
 
 export async function POST(req: NextRequest) {
+  // Get Stripe instance (throws if not configured)
+  const stripe = getStripe()
+  
+  if (!env.STRIPE_WEBHOOK_SECRET) {
+    return NextResponse.json(
+      { error: 'Stripe webhook secret not configured' },
+      { status: 500 }
+    )
+  }
+  
   const body = await req.text()
   const headersList = await headers()
   const signature = headersList.get('stripe-signature')

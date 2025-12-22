@@ -1,14 +1,29 @@
 import Stripe from 'stripe'
 import { env } from './validations'
 
-if (!env.STRIPE_SECRET_KEY) {
-  throw new Error('STRIPE_SECRET_KEY is not set')
+// Stripe client - initialized lazily to allow build without keys
+let stripeInstance: Stripe | null = null
+
+export function getStripe(): Stripe {
+  if (!env.STRIPE_SECRET_KEY) {
+    throw new Error('STRIPE_SECRET_KEY is not configured')
+  }
+  if (!stripeInstance) {
+    stripeInstance = new Stripe(env.STRIPE_SECRET_KEY, {
+      apiVersion: '2025-07-30.basil',
+      typescript: true,
+    })
+  }
+  return stripeInstance
 }
 
-export const stripe = new Stripe(env.STRIPE_SECRET_KEY, {
-  apiVersion: '2025-07-30.basil',
-  typescript: true,
-})
+// Legacy export for backwards compatibility - use getStripe() instead
+export const stripe = env.STRIPE_SECRET_KEY 
+  ? new Stripe(env.STRIPE_SECRET_KEY, {
+      apiVersion: '2025-07-30.basil',
+      typescript: true,
+    })
+  : (null as unknown as Stripe)
 
 // Stripe product IDs (these should be created in Stripe Dashboard)
 export const STRIPE_PLANS = {
