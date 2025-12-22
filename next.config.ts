@@ -1,17 +1,14 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  // ESLint configuration
-  eslint: {
-    // Only ignore during builds in development, run in production
-    ignoreDuringBuilds: process.env.NODE_ENV === "development",
-  },
-  
   // TypeScript configuration  
   typescript: {
     // Keep strict TypeScript checking enabled since we've fixed the issues
     ignoreBuildErrors: false,
   },
+
+  // Turbopack configuration (Next.js 16 default)
+  turbopack: {},
 
   // Performance optimizations
   experimental: {
