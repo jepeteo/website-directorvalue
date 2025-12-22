@@ -35,7 +35,7 @@
     "clsx": "^2.1.1",
     "lightningcss": "^1.30.1",
     "lucide-react": "^0.539.0",
-    "next": "15.4.6",
+    "next": "^15.5.9",
     "next-auth": "^5.0.0-beta.29",
     "next-intl": "^4.3.4",
     "nodemailer": "^6.10.1",
