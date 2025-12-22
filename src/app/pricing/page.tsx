@@ -12,6 +12,26 @@ export const metadata: Metadata = {
   description: "Choose the perfect plan for your business on Director Value",
 };
 
+// Client component for pricing button
+function PricingButton({
+  plan,
+}: {
+  plan: { name: string; cta: string; popular: boolean };
+}) {
+  return (
+    <Button
+      className={`w-full ${
+        plan.popular
+          ? "bg-blue-600 hover:bg-blue-700"
+          : "bg-gray-900 hover:bg-gray-800"
+      }`}
+      asChild
+    >
+      <Link href="/auth/signin?callbackUrl=/dashboard/billing">{plan.cta}</Link>
+    </Button>
+  );
+}
+
 const plans = [
   {
     name: "Basic",
@@ -128,16 +148,7 @@ export default function PricingPage() {
                     <p className="text-sm text-green-600 font-medium text-center mb-4">
                       {plan.trialText}
                     </p>
-                    <Button
-                      className={`w-full ${
-                        plan.popular
-                          ? "bg-blue-600 hover:bg-blue-700"
-                          : "bg-gray-900 hover:bg-gray-800"
-                      }`}
-                      asChild
-                    >
-                      <Link href="/register">{plan.cta}</Link>
-                    </Button>
+                    <PricingButton plan={plan} />
                   </div>
 
                   <ul className="space-y-3">

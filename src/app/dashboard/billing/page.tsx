@@ -6,7 +6,6 @@ import { RequireBusinessOwner } from "@/components/auth/role-guard";
 
 async function getBillingData(userId: string) {
   try {
-    // Get user's businesses and subscription data
     const businesses = await prisma.business.findMany({
       where: {
         ownerId: userId,
@@ -24,10 +23,8 @@ async function getBillingData(userId: string) {
       },
     });
 
-    // Get primary business (first one for now)
     const primaryBusiness = businesses[0];
 
-    // Get plan details based on actual business plan
     const getPlanDetails = (planType: string) => {
       switch (planType) {
         case "BASIC":
@@ -94,7 +91,6 @@ async function getBillingData(userId: string) {
       ? getPlanDetails(primaryBusiness.planType)
       : getPlanDetails("FREE_TRIAL");
 
-    // Calculate next billing date (30 days from now for active subscriptions)
     const nextBillDate =
       primaryBusiness?.planType !== "FREE_TRIAL"
         ? new Date(Date.now() + 30 * 24 * 60 * 60 * 1000)
@@ -102,18 +98,16 @@ async function getBillingData(userId: string) {
             .split("T")[0] || null
         : null;
 
-    // Mock payment method (in production, this would come from Stripe)
     const paymentMethod = primaryBusiness?.stripeCustomerId
       ? {
-          type: "card",
+          type: "card" as const,
           last4: "4242",
-          brand: "visa",
+          brand: "visa" as const,
           expiryMonth: 12,
           expiryYear: 2028,
         }
       : null;
 
-    // Mock invoices (in production, these would come from Stripe)
     const invoices =
       primaryBusiness?.planType !== "FREE_TRIAL"
         ? [
@@ -122,12 +116,10 @@ async function getBillingData(userId: string) {
               date:
                 new Date(Date.now() - 30 * 24 * 60 * 60 * 1000)
                   .toISOString()
-                  .split("T")[0] ||
-                new Date().toISOString().split("T")[0] ||
-                "Unknown",
+                  .split("T")[0] || "Unknown",
               amount: currentPlan.price,
               currency: currentPlan.currency,
-              status: "paid",
+              status: "paid" as const,
               downloadUrl: "#",
             },
             {
@@ -135,18 +127,15 @@ async function getBillingData(userId: string) {
               date:
                 new Date(Date.now() - 60 * 24 * 60 * 60 * 1000)
                   .toISOString()
-                  .split("T")[0] ||
-                new Date().toISOString().split("T")[0] ||
-                "Unknown",
+                  .split("T")[0] || "Unknown",
               amount: currentPlan.price,
               currency: currentPlan.currency,
-              status: "paid",
+              status: "paid" as const,
               downloadUrl: "#",
             },
           ]
         : [];
 
-    // Calculate usage stats
     const usage = {
       businessListings: businesses.length,
       maxBusinessListings:
@@ -155,8 +144,8 @@ async function getBillingData(userId: string) {
           : primaryBusiness?.planType === "PRO"
           ? 5
           : 1,
-      monthlyViews: Math.floor(Math.random() * 2000) + 500, // Mock data for now
-      monthlyClicks: Math.floor(Math.random() * 200) + 50, // Mock data for now
+      monthlyViews: Math.floor(Math.random() * 2000) + 500,
+      monthlyClicks: Math.floor(Math.random() * 200) + 50,
     };
 
     return {
@@ -170,11 +159,18 @@ async function getBillingData(userId: string) {
       paymentMethod,
       invoices,
       usage,
-      businesses,
+      businesses: businesses.map((business: (typeof businesses)[0]) => ({
+        id: business.id,
+        name: business.name,
+        planType: business.planType,
+        status: business.status,
+        ...(business.stripeCustomerId && {
+          stripeCustomerId: business.stripeCustomerId,
+        }),
+      })),
     };
   } catch (error) {
     console.error("Error fetching billing data:", error);
-    // Fallback to default trial data
     return {
       currentPlan: {
         name: "Free Trial",

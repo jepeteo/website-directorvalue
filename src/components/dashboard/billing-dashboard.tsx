@@ -10,6 +10,7 @@ import {
   ArrowRight,
   Check,
 } from "lucide-react";
+import SubscriptionPlans from "@/components/billing/subscription-plans";
 
 interface BillingData {
   currentPlan: {
@@ -48,6 +49,7 @@ interface BillingData {
     name: string;
     planType: string;
     status: string;
+    stripeCustomerId?: string;
   }>;
 }
 
@@ -622,6 +624,21 @@ export default function BillingDashboard({
             </div>
           </div>
         </div>
+      )}
+
+      {/* Subscription Plans */}
+      {data.businesses && data.businesses.length > 0 && data.businesses[0] && (
+        <SubscriptionPlans
+          businessId={data.businesses[0].id}
+          currentPlan={
+            data.businesses[0].planType as
+              | "FREE_TRIAL"
+              | "BASIC"
+              | "PRO"
+              | "VIP"
+          }
+          customerId={data.businesses[0].stripeCustomerId || undefined}
+        />
       )}
     </div>
   );
